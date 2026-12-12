@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0f766e">
+  <title>FriendSwap LakThuathai — สร้างลิงก์เข้าใช้งาน</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #fffbf5;
+      --surface: #fff;
+      --soft: #f8fafc;
+      --ink: #0f172a;
+      --muted: #475569;
+      --primary: #0f766e;
+      --primary-dark: #115e59;
+      --border: #e2e8f0;
+      --shadow: 0 10px 25px -5px rgb(15 23 42 / 8%);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 24px 16px 64px;
+      color: var(--ink);
+      background: var(--bg);
+      font: 16px/1.6 "Noto Sans Thai", "Sarabun", system-ui, sans-serif;
+    }
+    .container { max-width: 1080px; margin: auto; }
+    header {
+      padding: 28px;
+      margin-bottom: 20px;
+      border-radius: 18px;
+      color: white;
+      background: linear-gradient(135deg, #0f766e, #134e4a);
+      box-shadow: var(--shadow);
+    }
+    header h1 { margin: 10px 0 8px; font-size: clamp(22px, 3.2vw, 30px); line-height: 1.35; }
+    header p { margin: 0; color: #ccfbf1; }
+    .badges, .actions { display: flex; flex-wrap: wrap; gap: 8px; }
+    .badge { padding: 3px 11px; border: 1px solid #ffffff44; border-radius: 99px; background: #ffffff22; font-size: 13px; }
+    .grid { display: grid; grid-template-columns: 1.15fr .85fr; gap: 20px; align-items: start; }
+    .card { padding: 22px; margin-bottom: 20px; border: 1px solid var(--border); border-radius: 14px; background: var(--surface); box-shadow: var(--shadow); }
+    h2 { margin: 0 0 14px; color: var(--primary-dark); font-size: 19px; }
+    h3 { margin: 18px 0 8px; font-size: 16px; }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .field { min-width: 0; margin-bottom: 14px; }
+    label { display: block; margin-bottom: 6px; font-size: 14px; font-weight: 650; }
+    .hint { margin-top: 4px; color: var(--muted); font-size: 12px; }
+    input, select, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      color: var(--ink);
+      background: white;
+      font: inherit;
+      font-size: 14px;
+    }
+    input:focus, select:focus, textarea:focus { outline: 3px solid #0f766e26; border-color: var(--primary); }
+    textarea { min-height: 130px; resize: vertical; }
+    button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 40px;
+      padding: 8px 13px;
+      border: 1px solid transparent;
+      border-radius: 10px;
+      color: white;
+      background: var(--primary);
+      font: inherit;
+      font-size: 14px;
+      font-weight: 650;
+      cursor: pointer;
+    }
+    button:hover { background: var(--primary-dark); }
+    button.secondary { color: var(--primary-dark); background: #ccfbf1; }
+    button.secondary:hover { background: #99f6e4; }
+    button.outline { color: var(--ink); background: white; border-color: #cbd5e1; }
+    button.outline:hover { background: var(--soft); }
+    .actions { margin-top: 10px; }
+    .url { overflow-wrap: anywhere; padding: 12px; margin-bottom: 10px; border: 1px solid var(--border); border-radius: 10px; background: var(--soft); color: var(--primary-dark); font: 13px/1.6 ui-monospace, monospace; }
+    .qr-panel { display: grid; justify-items: center; padding: 16px; margin-top: 12px; border: 1px dashed #94a3b8; border-radius: 12px; background: var(--soft); text-align: center; }
+    #qrContainer svg { display: block; width: 200px; max-width: 100%; height: auto; padding: 8px; border: 1px solid var(--border); border-radius: 10px; background: white; }
+    .quick-links { display: grid; gap: 8px; margin-top: 10px; }
+    .quick-link { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px; background: var(--soft); }
+    .quick-link strong, .quick-link span { display: block; }
+    .quick-link span { overflow-wrap: anywhere; color: var(--muted); font-size: 12px; }
+    .quick-link button { flex-shrink: 0; }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th, td { padding: 9px 10px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }
+    th { width: 34%; color: var(--muted); background: var(--soft); }
+    .payment { padding: 14px; margin-top: 12px; border: 1px solid #f59e0b; border-radius: 12px; background: #fef3c7; font-size: 14px; }
+    .payment strong { color: #78350f; }
+    .toast { position: fixed; right: 20px; bottom: 20px; z-index: 5; padding: 10px 16px; border-radius: 10px; color: white; background: #0f172a; box-shadow: var(--shadow); opacity: 0; pointer-events: none; transform: translateY(8px); transition: .2s; }
+    .toast.show { opacity: 1; transform: none; }
+    @media (max-width: 860px) { .grid { grid-template-columns: 1fr; } }
+    @media (max-width: 560px) { .row { grid-template-columns: 1fr; gap: 0; } header, .card { padding: 18px; } .quick-link { align-items: flex-start; } }
+  </style>
+  <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
+</head>
+<body>
+  <main class="container">
+    <header>
+      <div class="badges">
+        <span class="badge">FriendSwap LakThuathai</span>
+        <span class="badge">77 จังหวัด · 6 ภูมิภาค</span>
+        <span class="badge">ผู้สร้าง: ศรศักดิ์ อินธิรถ</span>
+      </div>
+      <h1>เครื่องมือสร้างลิงก์เข้าใช้งานและแชร์</h1>
+      <p>ปรับแต่งลิงก์ตามโหมด ภูมิภาค และจังหวัด พร้อม QR Code ที่สแกนได้ คัดลอกลิงก์และข้อความแชร์ลง LINE / Facebook</p>
+    </header>
+
+    <div class="grid">
+      <div>
+        <section class="card">
+          <h2>1. ตั้งค่าลิงก์และพารามิเตอร์</h2>
+          <div class="row">
+            <div class="field">
+              <label for="ghUsername">ชื่อบัญชี GitHub</label>
+              <input id="ghUsername" value="sonsaktwz0037-byte" autocomplete="off">
+            </div>
+            <div class="field">
+              <label for="repoName">ชื่อ Repository</label>
+              <input id="repoName" value="FriendSwap-LakThuathai" autocomplete="off">
+            </div>
+          </div>
+          <div class="field">
+            <label for="customBaseUrl">หรือกำหนด URL หลักเอง</label>
+            <input id="customBaseUrl" placeholder="ปล่อยว่างเพื่อใช้ URL จากบัญชีและ Repository">
+          </div>
+          <div class="row">
+            <div class="field">
+              <label for="modeSelect">โหมดหน้าปลายทาง (mode)</label>
+              <select id="modeSelect">
+                <option value="home">home — หน้าหลักระบบ</option>
+                <option value="form">form — แบบฟอร์มแจ้งความประสงค์แลกของ</option>
+                <option value="dashboard">dashboard — แดชบอร์ดตัวกลาง</option>
+                <option value="chat">chat — ห้องแชทและประสานงาน</option>
+                <option value="terms">terms — ข้อตกลงและนโยบาย</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="caseCode">รหัสเคส / ดีล (ไม่บังคับ)</label>
+              <input id="caseCode" placeholder="เช่น FS-PTN-001">
+            </div>
+          </div>
+          <div class="row">
+            <div class="field">
+              <label for="regionSelect">ภูมิภาค</label>
+              <select id="regionSelect">
+                <option>ภาคใต้</option><option>ภาคกลาง</option><option>ภาคเหนือ</option>
+                <option>ภาคตะวันออกเฉียงเหนือ</option><option>ภาคตะวันออก</option><option>ภาคตะวันตก</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="provinceSelect">จังหวัด</label>
+              <select id="provinceSelect"></select>
+            </div>
+          </div>
+          <div class="actions">
+            <button type="button" class="secondary" id="presetButton">ตั้งค่าเริ่มต้น ภาคใต้ · ปัตตานี</button>
+            <button type="button" class="outline" id="downloadHtmlButton">ดาวน์โหลด index.html</button>
+          </div>
+        </section>
+
+        <section class="card">
+          <h2>2. ข้อความเชิญชวนสำหรับแชร์</h2>
+          <div class="field">
+            <label for="shareText">ข้อความพร้อมลิงก์เข้าใช้งาน</label>
+            <textarea id="shareText"></textarea>
+          </div>
+          <div class="actions">
+            <button type="button" id="copyShareButton">คัดลอกข้อความ</button>
+            <button type="button" class="secondary" id="lineButton">แชร์ไปที่ LINE</button>
+            <button type="button" class="secondary" id="facebookButton">แชร์ไปที่ Facebook</button>
+            <button type="button" class="outline" id="resetShareButton">รีเซ็ตข้อความ</button>
+          </div>
+        </section>
+
+        <section class="card">
+          <h2>3. ข้อมูลระบบและค่าบริการ</h2>
+          <table>
+            <tbody>
+              <tr><th>ชื่อระบบ</th><td>FriendSwap LakThuathai — ระบบจัดการแลกเปลี่ยนสิ่งของผ่านตัวกลาง (77 จังหวัด 6 ภูมิภาค)</td></tr>
+              <tr><th>ผู้สร้างสรรค์</th><td>ศรศักดิ์ อินธิรถ</td></tr>
+              <tr><th>ค่าบริการตัวกลาง</th><td>รายครั้งคนละ <strong>30 บาท</strong> ต่อการจับคู่ (รวม 60 บาท/คู่) หรือสมาชิกรายสัปดาห์ <strong>200 บาท</strong></td></tr>
+              <tr><th>การแยกยอดเงิน</th><td>แยกค่าบริการตัวกลาง เงินส่วนต่างราคาสินค้าที่พักไว้ และค่าจัดส่ง/แพ็กสินค้าออกจากกัน</td></tr>
+            </tbody>
+          </table>
+          <div class="payment">
+            <strong>ช่องทางรับชำระค่าบริการตัวกลาง:</strong><br>
+            ชื่อบัญชี: <strong>ศรศักดิ์ อินธิรถ</strong> · ธนาคาร: <strong>กรุงไทย</strong> · เลขที่บัญชี: <strong>661-6-78905-5 (6616789055)</strong><br>
+            <span class="hint">กรุณาแนบสลิปและระบุรหัสเคสทุกครั้ง</span>
+          </div>
+        </section>
+      </div>
+
+      <div>
+        <section class="card">
+          <h2>4. ลิงก์และ QR Code</h2>
+          <label for="generatedUrlOutput">ลิงก์เต็ม</label>
+          <div id="generatedUrlOutput" class="url" aria-live="polite"></div>
+          <label for="decodedUrlOutput">ลิงก์แบบอ่านง่าย</label>
+          <div id="decodedUrlOutput" class="url" style="color:#334155;font-size:12px"></div>
+          <div class="actions">
+            <button type="button" id="copyUrlButton">คัดลอกลิงก์</button>
+            <button type="button" class="secondary" id="openUrlButton">เปิดลิงก์</button>
+            <button type="button" class="outline" id="downloadQrButton">ดาวน์โหลด QR (.svg)</button>
+          </div>
+          <div class="qr-panel">
+            <div id="qrContainer" aria-live="polite"></div>
+            <div class="hint">QR Code สำหรับสแกนเข้าใช้งานลิงก์ปัจจุบัน</div>
+          </div>
+          <h3>ลิงก์ด่วน · ภาคใต้ / ปัตตานี</h3>
+          <div id="quickLinksList" class="quick-links"></div>
+        </section>
+      </div>
+    </div>
+  </main>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script>
+    "use strict";
+    const PROVINCES_BY_REGION = {
+      "ภาคใต้": ["ปัตตานี", "ยะลา", "นราธิวาส", "สงขลา", "สตูล", "ตรัง", "พัทลุง", "นครศรีธรรมราช", "กระบี่", "พังงา", "ภูเก็ต", "สุราษฎร์ธานี", "ชุมพร", "ระนอง"],
+      "ภาคกลาง": ["กรุงเทพมหานคร", "สมุทรปราการ", "นนทบุรี", "ปทุมธานี", "พระนครศรีอยุธยา", "อ่างทอง", "ลพบุรี", "สิงห์บุรี", "ชัยนาท", "สระบุรี", "นครปฐม", "สมุทรสาคร", "สมุทรสงคราม", "สุพรรณบุรี", "กำแพงเพชร", "พิจิตร", "พิษณุโลก", "เพชรบูรณ์", "นครสวรรค์", "อุทัยธานี"],
+      "ภาคเหนือ": ["เชียงใหม่", "ลำพูน", "ลำปาง", "อุตรดิตถ์", "แพร่", "น่าน", "พะเยา", "เชียงราย", "แม่ฮ่องสอน"],
+      "ภาคตะวันออกเฉียงเหนือ": ["นครราชสีมา", "บุรีรัมย์", "สุรินทร์", "ศรีสะเกษ", "อุบลราชธานี", "ยโสธร", "ชัยภูมิ", "อำนาจเจริญ", "บึงกาฬ", "หนองบัวลำภู", "ขอนแก่น", "อุดรธานี", "เลย", "หนองคาย", "มหาสารคาม", "ร้อยเอ็ด", "กาฬสินธุ์", "สกลนคร", "นครพนม", "มุกดาหาร"],
+      "ภาคตะวันออก": ["ชลบุรี", "ระยอง", "จันทบุรี", "ตราด", "ฉะเชิงเทรา", "ปราจีนบุรี", "สระแก้ว"],
+      "ภาคตะวันตก": ["ราชบุรี", "กาญจนบุรี", "ประจวบคีรีขันธ์", "เพชรบุรี"]
+    };
+    const $ = (id) => document.getElementById(id);
+    let toastTimer;
+
+    function showToast(message) {
+      $("toast").textContent = message;
+      $("toast").classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => $("toast").classList.remove("show"), 2400);
+    }
+
+    async function copyText(text, message) {
+      if (!text) return;
+      try {
+        await navigator.clipboard.writeText(text);
+      } catch {
+        const area = document.createElement("textarea");
+        area.value = text;
+        area.style.position = "fixed";
+        area.style.opacity = "0";
+        document.body.append(area);
+        area.select();
+        const copied = document.execCommand("copy");
+        area.remove();
+        if (!copied) {
+          showToast("คัดลอกไม่สำเร็จ กรุณาคัดลอกด้วยตนเอง");
+          return;
+        }
+      }
+      showToast(message);
+    }
+
+    function populateProvinces(selected = "ปัตตานี") {
+      const list = PROVINCES_BY_REGION[$("regionSelect").value] || [];
+      $("provinceSelect").replaceChildren(...list.map((province) => {
+        const option = document.createElement("option");
+        option.value = province;
+        option.textContent = province;
+        option.selected = province === selected;
+        return option;
+      }));
+      if (!$("provinceSelect").value && list.length) $("provinceSelect").value = list[0];
+    }
+
+    function getBaseUrl() {
+      const custom = $("customBaseUrl").value.trim();
+      if (custom) {
+        let url;
+        try {
+          url = new URL(/^https?:\/\//i.test(custom) ? custom : `https://${custom}`);
+        } catch {
+          return "https://invalid.local/";
+        }
+        if (!["http:", "https:"].includes(url.protocol)) return "https://invalid.local/";
+        return `${url.href.replace(/\/+$/, "")}/`;
+      }
+      const username = $("ghUsername").value.trim().toLowerCase().replace(/[^a-z0-9-]/g, "") || "username";
+      const repo = $("repoName").value.trim().replace(/^\/+|\/+$/g, "") || "friendswap-lakthuathai";
+      return `https://${username}.github.io/${encodeURIComponent(repo)}/`;
+    }
+
+    function getParams() {
+      const params = new URLSearchParams();
+      params.set("mode", $("modeSelect").value);
+      params.set("region", $("regionSelect").value);
+      params.set("province", $("provinceSelect").value);
+      const caseCode = $("caseCode").value.trim();
+      if (caseCode) params.set("case", caseCode);
+      return params;
+    }
+
+    function buildUrl() {
+      const base = getBaseUrl();
+      return `${base}?${getParams().toString()}`;
+    }
+
+    function refreshShareText() {
+      const region = $("regionSelect").value;
+      const province = $("provinceSelect").value;
+      const caseCode = $("caseCode").value.trim();
+      $("shareText").value = [
+        "FriendSwap LakThuathai — ระบบจัดการแลกเปลี่ยนสิ่งของผ่านตัวกลางทั่วประเทศ",
+        `พื้นที่ที่เลือก: ${region} · ${province}${caseCode ? ` (รหัสเคส: ${caseCode})` : ""}`,
+        `ลิงก์เข้าใช้งาน: ${buildUrl()}`,
+        "ค่าบริการตัวกลาง: รายครั้งคนละ 30 บาท หรือสมาชิกรายสัปดาห์ 200 บาท/สัปดาห์",
+        "บัญชีรับชำระ: ศรศักดิ์ อินธิรถ · กรุงไทย · 661-6-78905-5"
+      ].join("\n");
+    }
+
+    function renderQr(url) {
+      const container = $("qrContainer");
+      if (typeof qrcode !== "function") {
+        container.textContent = "โหลดเครื่องมือ QR ไม่สำเร็จ กรุณาตรวจสอบการเชื่อมต่ออินเทอร์เน็ต";
+        return;
+      }
+      try {
+        const code = qrcode(0, "M");
+        code.addData(url, "Byte");
+        code.make();
+        container.innerHTML = code.createSvgTag(4, 4);
+      } catch (error) {
+        container.textContent = "สร้าง QR Code ไม่สำเร็จ";
+        console.error("QR generation failed:", error);
+      }
+    }
+
+    function renderQuickLinks() {
+      const container = $("quickLinksList");
+      const presets = [
+        { label: "หน้าหลัก · ภาคใต้ / ปัตตานี", mode: "home" },
+        { label: "แบบฟอร์มแจ้งแลกของ · ภาคใต้ / ปัตตานี", mode: "form" },
+        { label: "แดชบอร์ดตัวกลาง · ภาคใต้ / ปัตตานี", mode: "dashboard" },
+        { label: "ห้องแชทแลกเปลี่ยน · ภาคใต้ / ปัตตานี", mode: "chat" }
+      ];
+      container.replaceChildren(...presets.map((item) => {
+        const params = new URLSearchParams({ mode: item.mode, region: "ภาคใต้", province: "ปัตตานี" });
+        const url = `${getBaseUrl()}?${params}`;
+        const row = document.createElement("div");
+        row.className = "quick-link";
+        const text = document.createElement("div");
+        const title = document.createElement("strong");
+        const address = document.createElement("span");
+        title.textContent = item.label;
+        address.textContent = url;
+        text.append(title, address);
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "outline";
+        button.textContent = "คัดลอก";
+        button.addEventListener("click", () => copyText(url, `คัดลอกลิงก์ "${item.label}" แล้ว`));
+        row.append(text, button);
+        return row;
+      }));
+    }
+
+    function updateAll(forceShareReset = false) {
+      const url = buildUrl();
+      $("generatedUrlOutput").textContent = url;
+      $("decodedUrlOutput").textContent = `${getBaseUrl()}?mode=${$("modeSelect").value}&region=${$("regionSelect").value}&province=${$("provinceSelect").value}${$("caseCode").value.trim() ? `&case=${$("caseCode").value.trim()}` : ""}`;
+      renderQr(url);
+      renderQuickLinks();
+      const share = $("shareText");
+      if (forceShareReset || !share.dataset.userEdited || !share.value.trim()) {
+        refreshShareText();
+      } else {
+        share.value = share.value.replace(/https?:\/\/\S+/g, url);
+      }
+    }
+
+    function downloadBlob(content, type, filename) {
+      const objectUrl = URL.createObjectURL(new Blob([content], { type }));
+      const anchor = document.createElement("a");
+      anchor.href = objectUrl;
+      anchor.download = filename;
+      anchor.click();
+      setTimeout(() => URL.revokeObjectURL(objectUrl), 1000);
+    }
+
+    $("regionSelect").addEventListener("change", () => {
+      const region = $("regionSelect").value;
+      populateProvinces(region === "ภาคใต้" ? "ปัตตานี" : PROVINCES_BY_REGION[region][0]);
+      updateAll();
+    });
+    ["ghUsername", "repoName", "customBaseUrl", "modeSelect", "caseCode", "provinceSelect"].forEach((id) => {
+      $(id).addEventListener("input", () => updateAll());
+      $(id).addEventListener("change", () => updateAll());
+    });
+    $("shareText").addEventListener("input", () => { $("shareText").dataset.userEdited = "1"; });
+    $("presetButton").addEventListener("click", () => {
+      $("modeSelect").value = "home";
+      $("regionSelect").value = "ภาคใต้";
+      populateProvinces("ปัตตานี");
+      $("caseCode").value = "";
+      updateAll(true);
+      showToast("ตั้งค่า ภาคใต้ · ปัตตานี แล้ว");
+    });
+    $("copyUrlButton").addEventListener("click", () => copyText(buildUrl(), "คัดลอกลิงก์เรียบร้อยแล้ว"));
+    $("copyShareButton").addEventListener("click", () => copyText($("shareText").value, "คัดลอกข้อความแชร์เรียบร้อยแล้ว"));
+    $("resetShareButton").addEventListener("click", () => {
+      delete $("shareText").dataset.userEdited;
+      refreshShareText();
+      showToast("รีเซ็ตข้อความแล้ว");
+    });
+    $("openUrlButton").addEventListener("click", () => {
+      const url = new URL(buildUrl());
+      if (url.hostname.startsWith("username.")) {
+        showToast("กรุณากรอกชื่อบัญชี GitHub ก่อนเปิดลิงก์");
+        return;
+      }
+      window.open(url.href, "_blank", "noopener,noreferrer");
+    });
+    $("lineButton").addEventListener("click", () => {
+      window.open(`https://social-plugins.line.me/lineit/share?text=${encodeURIComponent($("shareText").value)}`, "_blank", "noopener,noreferrer");
+    });
+    $("facebookButton").addEventListener("click", () => {
+      window.open(`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(buildUrl())}`, "_blank", "noopener,noreferrer");
+    });
+    $("downloadQrButton").addEventListener("click", () => {
+      const svg = $("qrContainer").querySelector("svg");
+      if (!svg) {
+        showToast("ไม่มี QR Code ให้ดาวน์โหลด");
+        return;
+      }
+      downloadBlob(new XMLSerializer().serializeToString(svg), "image/svg+xml;charset=utf-8", "friendswap-lakthuathai-qr.svg");
+    });
+    $("downloadHtmlButton").addEventListener("click", () => {
+      downloadBlob(`<!DOCTYPE html>\n${document.documentElement.outerHTML}`, "text/html;charset=utf-8", "index.html");
+    });
+
+    populateProvinces("ปัตตานี");
+    updateAll(true);
+  </script>
+</body>
+</html>
